@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Home · 个人导航主页</title>
+<meta name="description" content="个人主页：新闻、视频、直播、电脑硬件与软件及常用网站导航">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f8cff'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --radius:16px;
+  --radius-sm:10px;
+  --transition:.2s ease;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0a0f1d;
+  --bg-glow-1:rgba(79,140,255,.16);
+  --bg-glow-2:rgba(34,211,238,.10);
+  --panel:rgba(255,255,255,.045);
+  --panel-hover:rgba(255,255,255,.085);
+  --panel-solid:#131c31;
+  --border:rgba(255,255,255,.10);
+  --border-strong:rgba(255,255,255,.18);
+  --text:#eaf0ff;
+  --muted:#93a2c2;
+  --accent:#5b9bff;
+  --accent-soft:rgba(91,155,255,.16);
+  --danger:#ff6b7a;
+  --shadow:0 18px 48px rgba(0,0,0,.35);
+  --input-bg:rgba(10,15,29,.65);
+}
+:root[data-theme="light"]{
+  --bg:#f3f6fc;
+  --bg-glow-1:rgba(79,140,255,.12);
+  --bg-glow-2:rgba(34,211,238,.09);
+  --panel:rgba(255,255,255,.82);
+  --panel-hover:#ffffff;
+  --panel-solid:#ffffff;
+  --border:rgba(20,40,80,.10);
+  --border-strong:rgba(20,40,80,.18);
+  --text:#17223b;
+  --muted:#64748b;
+  --accent:#2563eb;
+  --accent-soft:rgba(37,99,235,.10);
+  --danger:#e11d48;
+  --shadow:0 14px 36px rgba(30,50,100,.10);
+  --input-bg:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  font-family:var(--font);
+  color:var(--text);
+  background:var(--bg);
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, var(--bg-glow-1), transparent 65%),
+    radial-gradient(760px 460px at 88% 4%, var(--bg-glow-2), transparent 65%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.app{max-width:1240px;margin:0 auto;padding:28px 24px 56px}
+
+/* 顶部栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#4f8cff,#22d3ee);
+  color:#fff;font-size:23px;font-weight:800;letter-spacing:-1px;
+  box-shadow:0 8px 24px rgba(79,140,255,.32);
+}
+.brand h1{font-size:22px;font-weight:750;letter-spacing:.2px;line-height:1.2}
+.brand p{font-size:12px;color:var(--muted);margin-top:3px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clock{font-size:13px;color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;
+  border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:var(--panel);color:var(--text);font-size:13px;font-weight:550;
+  transition:var(--transition);white-space:nowrap;
+}
+.btn:hover{background:var(--panel-hover);border-color:var(--border-strong);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#4f8cff,#3b74e8);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(79,140,255,.28)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent}
+.btn.danger{color:var(--danger);border-color:rgba(255,107,122,.3)}
+.btn.danger:hover{background:rgba(255,107,122,.12)}
+.btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+
+/* 搜索区 */
+.search-wrap{
+  background:var(--panel);border:1px solid var(--border);border-radius:22px;
+  padding:22px 24px 18px;box-shadow:var(--shadow);margin-bottom:28px;
+  backdrop-filter:blur(14px);
+}
+.engine-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.engine-row .label{font-size:12px;color:var(--muted);margin-right:4px}
+.chip{
+  height:30px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;
+  border:1px solid var(--border);background:transparent;color:var(--muted);
+  transition:var(--transition);display:inline-flex;align-items:center;gap:6px;
+}
+.chip:hover{color:var(--text);border-color:var(--border-strong)}
+.chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.more-engine{
+  height:30px;padding:0 10px;border-radius:999px;font-size:12px;
+  border:1px solid var(--border);background:transparent;color:var(--muted);
+  outline:none;cursor:pointer;
+}
+.more-engine:hover{border-color:var(--border-strong);color:var(--text)}
+.search-box{
+  display:flex;align-items:center;gap:10px;height:54px;
+  background:var(--input-bg);border:1.5px solid var(--border-strong);
+  border-radius:14px;padding:0 8px 0 16px;transition:var(--transition);
+}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.search-icon{color:var(--muted);flex-shrink:0;display:flex}
+.search-box input{
+  flex:1;min-width:0;height:100%;border:none;outline:none;background:transparent;
+  font-size:15.5px;color:var(--text);
+}
+.search-box input::placeholder{color:var(--muted);opacity:.85}
+.search-engine-tag{
+  font-size:12px;color:var(--accent);background:var(--accent-soft);
+  padding:5px 10px;border-radius:8px;white-space:nowrap;font-weight:600;
+}
+.search-submit{
+  height:40px;padding:0 22px;border-radius:10px;font-size:14px;font-weight:650;
+  background:linear-gradient(135deg,#4f8cff,#3b74e8);color:#fff;white-space:nowrap;
+  transition:var(--transition);
+}
+.search-submit:hover{filter:brightness(1.08)}
+.search-hint{font-size:11.5px;color:var(--muted);margin-top:10px;display:flex;gap:14px;flex-wrap:wrap}
+kbd{
+  display:inline-block;padding:1px 5px;border-radius:4px;border:1px solid var(--border-strong);
+  background:var(--panel);font-size:10.5px;font-family:inherit;color:var(--text);
+}
+
+/* 分类导航 */
+.cat-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.cat-pill{
+  height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--border);
+  background:var(--panel);color:var(--muted);font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;transition:var(--transition);
+}
+.cat-pill:hover{color:var(--text);border-color:var(--border-strong)}
+.cat-pill.active{background:var(--accent);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(79,140,255,.28)}
+.cat-pill .count{font-size:11px;opacity:.75;font-weight:500}
+
+/* 分组与卡片 */
+.section{margin-bottom:30px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px}
+.section-title{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.section-bar{width:4px;height:18px;border-radius:3px;background:var(--cat-color,var(--accent))}
+.section-count{font-size:12px;color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
+.card{
+  position:relative;display:flex;align-items:center;gap:11px;
+  padding:12px 13px;border-radius:var(--radius-sm);
+  background:var(--panel);border:1px solid var(--border);
+  transition:var(--transition);min-width:0;
+}
+.card:hover{
+  background:var(--panel-hover);border-color:var(--border-strong);
+  transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.14);
+}
+.card-main{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.card-icon{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  display:grid;place-items:center;font-size:17px;font-weight:750;
+  background:color-mix(in srgb, var(--cat-color, var(--accent)) 18%, transparent);
+  color:var(--cat-color, var(--accent));
+  border:1px solid color-mix(in srgb, var(--cat-color, var(--accent)) 28%, transparent);
+}
+.card-text{min-width:0;flex:1}
+.card-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-desc{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-actions{
+  position:absolute;top:6px;right:6px;display:flex;gap:2px;
+  opacity:0;pointer-events:none;transition:var(--transition);
+  background:var(--panel-solid);border:1px solid var(--border);border-radius:8px;padding:2px;
+  box-shadow:0 4px 12px rgba(0,0,0,.22);
+}
+.card:hover .card-actions,.card:focus-within .card-actions{opacity:1;pointer-events:auto}
+.icon-btn{
+  width:24px;height:24px;border-radius:6px;display:grid;place-items:center;
+  color:var(--muted);font-size:12px;transition:var(--transition);
+}
+.icon-btn:hover{background:var(--panel-hover);color:var(--text)}
+.icon-btn.del:hover{color:var(--danger)}
+.empty{
+  border:1px dashed var(--border-strong);border-radius:var(--radius-sm);
+  padding:32px;text-align:center;color:var(--muted);font-size:13px;
+}
+
+/* 弹窗 */
+.overlay{
+  position:fixed;inset:0;background:rgba(4,8,18,.68);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:100;
+}
+.overlay.open{display:flex}
+.modal{
+  width:100%;max-width:520px;max-height:86vh;overflow:auto;
+  background:var(--panel-solid);border:1px solid var(--border-strong);
+  border-radius:20px;box-shadow:var(--shadow);padding:24px;
+}
+.modal.wide{max-width:760px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-head h2{font-size:18px;font-weight:700}
+.close-btn{width:32px;height:32px;border-radius:9px;font-size:20px;color:var(--muted);display:grid;place-items:center}
+.close-btn:hover{background:var(--panel-hover);color:var(--text)}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:7px}
+.field input,.field select,.field textarea{
+  width:100%;height:40px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--border-strong);background:var(--input-bg);
+  outline:none;font-size:14px;transition:var(--transition);
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field .tip{font-size:11px;color:var(--muted);margin-top:6px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.form-error{font-size:12px;color:var(--danger);margin-top:6px;display:none}
+
+/* 管理面板 */
+.manage-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.manage-search{width:100%;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--input-bg);outline:none;font-size:13.5px;margin-bottom:12px}
+.manage-search:focus{border-color:var(--accent)}
+.manage-list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding-right:4px}
+.manage-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--border);background:var(--panel);font-size:13px;
+}
+.manage-row .m-name{font-weight:600;min-width:110px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manage-row .m-url{flex:1;min-width:0;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manage-row .m-cat{font-size:11px;color:var(--muted);padding:3px 8px;border-radius:6px;background:var(--panel-hover);white-space:nowrap}
+.manage-row .m-ops{display:flex;gap:4px}
+.divider{height:1px;background:var(--border);margin:18px 0}
+.section-note{font-size:12px;color:var(--muted);line-height:1.7}
+
+footer{
+  margin-top:40px;padding-top:20px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);
+}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:var(--panel-solid);border:1px solid var(--border-strong);
+  color:var(--text);padding:10px 18px;border-radius:999px;font-size:13px;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:var(--transition);z-index:200;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:640px){
+  .app{padding:18px 14px 40px}
+  .topbar{margin-bottom:22px}
+  .clock{display:none}
+  .search-wrap{padding:16px}
+  .search-box{height:48px}
+  .search-submit{padding:0 14px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+  .card{padding:10px}
+  .card-actions{opacity:1;pointer-events:auto;position:static;background:none;border:none;box-shadow:none;padding:0}
+  .field-row{grid-template-columns:1fr}
+  .manage-row .m-cat{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <h1>My Home</h1>
+        <p>新闻 · 视频 · 直播 · 电脑硬件与软件 · 常用网站</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="clock" id="clock"></div>
+      <button class="btn" id="themeBtn" title="切换深浅色主题">🌓 主题</button>
+      <button class="btn" id="manageBtn">⚙ 管理网址</button>
+      <button class="btn primary" id="addBtn">＋ 添加网址</button>
+    </div>
+  </header>
+
+  <section class="search-wrap">
+    <div class="engine-row">
+      <span class="label">搜索引擎</span>
+      <button class="chip active" data-engine="bing"><span class="dot"></span>微软 Bing</button>
+      <button class="chip" data-engine="baidu"><span class="dot"></span>百度</button>
+      <select class="more-engine" id="moreEngine" aria-label="更多搜索引擎">
+        <option value="">更多引擎…</option>
+        <option value="google">Google</option>
+        <option value="duckduckgo">DuckDuckGo</option>
+        <option value="zhihu">知乎</option>
+        <option value="bilibili">哔哩哔哩</option>
+        <option value="github">GitHub</option>
+      </select>
+    </div>
+    <form class="search-box" id="searchForm" autocomplete="off">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      <input id="q" type="text" placeholder="输入关键词，按 Enter 使用当前搜索引擎搜索…" aria-label="搜索关键词">
+      <span class="search-engine-tag" id="engineTag">Bing</span>
+      <button class="search-submit" type="submit">搜索</button>
+    </form>
+    <div class="search-hint">
+      <span><kbd>Enter</kbd> 搜索</span>
+      <span><kbd>/</kbd> 或 <kbd>Ctrl</kbd>+<kbd>K</kbd> 快速聚焦搜索框</span>
+      <span>默认必应，一键切换百度</span>
+    </div>
+  </section>
+
+  <nav class="cat-nav" id="catNav"></nav>
+  <main id="sections"></main>
+
+  <footer>
+    <span>网址与设置保存在当前浏览器本地，可随时在「管理网址」中导出备份。</span>
+    <span>My Home · 自定义导航主页</span>
+  </footer>
+</div>
+
+<!-- 添加/编辑网址弹窗 -->
+<div class="overlay" id="editOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-head">
+      <h2 id="editTitle">添加网址</h2>
+      <button class="close-btn" data-close="editOverlay" aria-label="关闭">×</button>
+    </div>
+    <form id="siteForm">
+      <input type="hidden" id="f_id">
+      <div class="field-row">
+        <div class="field">
+          <label for="f_name">网站名称 *</label>
+          <input id="f_name" type="text" placeholder="例如：哔哩哔哩" maxlength="40" required>
+        </div>
+        <div class="field">
+          <label for="f_cat">所属分类 *</label>
+          <select id="f_cat"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f_url">网址 *</label>
+        <input id="f_url" type="text" placeholder="例如：https://www.bilibili.com" required>
+        <div class="tip">没有填写 https:// 时会自动补全，仅支持 http / https 链接</div>
+        <div class="form-error" id="f_error">请输入有效的网址</div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f_icon">图标（可选）</label>
+          <input id="f_icon" type="text" placeholder="一个 emoji 或 1~2 个字，如 🎬" maxlength="4">
+        </div>
+        <div class="field">
+          <label for="f_desc">备注（可选）</label>
+          <input id="f_desc" type="text" placeholder="简短说明，如：直播/番剧" maxlength="30">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="editOverlay">取消</button>
+        <button type="submit" class="btn primary" id="saveSiteBtn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 管理网址弹窗 -->
+<div class="overlay" id="manageOverlay">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+    <div class="modal-head">
+      <h2 id="manageTitle">管理网址</h2>
+      <button class="close-btn" data-close="manageOverlay" aria-label="关闭">×</button>
+    </div>
+    <div class="manage-tools">
+      <button class="btn primary sm" id="m_addBtn">＋ 新增网址</button>
+      <button class="btn sm" id="m_exportBtn">⬇ 导出备份</button>
+      <button class="btn sm" id="m_importBtn">⬆ 导入备份</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn sm" id="m_restoreBtn">↺ 恢复默认网址</button>
+      <button class="btn danger sm" id="m_clearBtn">清空自定义网址</button>
+    </div>
+    <input class="manage-search" id="m_filter" type="text" placeholder="筛选名称、网址或备注…">
+    <div class="manage-list" id="manageList"></div>
+    <div class="divider"></div>
+    <p class="section-note">
+      说明：所有增删与编辑保存在本浏览器的 localStorage 中，换浏览器或换电脑不会自动同步。
+      建议定期「导出备份」保存 JSON 文件，在其他设备用「导入备份」恢复。
+      部署到 GitHub Pages 后，网址本身是公开的，但你的个人增删记录只留在自己的浏览器里。
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CATS = [
+    { id:"news",   name:"新闻资讯",        icon:"📰", color:"#f59e0b" },
+    { id:"video",  name:"视频娱乐",        icon:"🎬", color:"#ec4899" },
+    { id:"live",   name:"直播平台",        icon:"📡", color:"#ef4444" },
+    { id:"pc",     name:"电脑 · 硬件 · 软件", icon:"🖥️", color:"#22d3ee" },
+    { id:"daily",  name:"常用网站",        icon:"🧭", color:"#8b5cf6" },
+    { id:"custom", name:"我的收藏",        icon:"⭐", color:"#10b981" }
+  ];
+
+  const ENGINES = {
+    bing:       { name:"Bing",      url:"https://www.bing.com/search?q=" },
+    baidu:      { name:"百度",      url:"https://www.baidu.com/s?wd=" },
+    google:     { name:"Google",    url:"https://www.google.com/search?q=" },
+    duckduckgo: { name:"DuckDuckGo",url:"https://duckduckgo.com/?q=" },
+    zhihu:      { name:"知乎",      url:"https://www.zhihu.com/search?type=content&q=" },
+    bilibili:   { name:"B站",       url:"https://search.bilibili.com/all?keyword=" },
+    github:     { name:"GitHub",    url:"https://github.com/search?q=" }
+  };
+
+  // 默认网址清单（均为各站点官方主流域名）
+  const DEFAULTS = [
+    // 新闻资讯
+    { id:"d1",  cat:"news", name:"腾讯新闻",     url:"https://news.qq.com", desc:"综合要闻" },
+    { id:"d2",  cat:"news", name:"新浪新闻",     url:"https://news.sina.com.cn", desc:"综合资讯" },
+    { id:"d3",  cat:"news", name:"网易新闻",     url:"https://news.163.com", desc:"综合资讯" },
+    { id:"d4",  cat:"news", name:"澎湃新闻",     url:"https://www.thepaper.cn", desc:"深度报道" },
+    { id:"d5",  cat:"news", name:"央视新闻",     url:"https://news.cctv.com", desc:"权威媒体" },
+    { id:"d6",  cat:"news", name:"新华网",       url:"https://www.news.cn", desc:"权威媒体" },
+    { id:"d7",  cat:"news", name:"财联社",       url:"https://www.cls.cn", desc:"财经快讯" },
+    { id:"d8",  cat:"news", name:"36氪",        url:"https://36kr.com", desc:"科技创投" },
+    { id:"d9",  cat:"news", name:"IT之家",       url:"https://www.ithome.com", desc:"数码科技" },
+    { id:"d10", cat:"news", name:"快科技",       url:"https://www.mydrivers.com", desc:"硬件资讯" },
+    { id:"d11", cat:"news", name:"少数派",       url:"https://sspai.com", desc:"效率与数码" },
+    { id:"d12", cat:"news", name:"知乎热榜",     url:"https://www.zhihu.com/hot", desc:"实时热点" },
+    { id:"d13", cat:"news", name:"微博热搜",     url:"https://s.weibo.com/top/summary", desc:"热搜榜" },
+    { id:"d14", cat:"news", name:"Hacker News", url:"https://news.ycombinator.com", desc:"海外技术" },
+    { id:"d15", cat:"news", name:"The Verge",   url:"https://www.theverge.com", desc:"海外科技" },
+    { id:"d16", cat:"news", name:"TechCrunch",  url:"https://techcrunch.com", desc:"海外创投" },
+
+    // 视频娱乐
+    { id:"v1",  cat:"video", name:"哔哩哔哩",    url:"https://www.bilibili.com", desc:"弹幕 / 番剧 / 中长视频" },
+    { id:"v2",  cat:"video", name:"YouTube",    url:"https://www.youtube.com", desc:"全球视频" },
+    { id:"v3",  cat:"video", name:"腾讯视频",    url:"https://v.qq.com", desc:"影视剧" },
+    { id:"v4",  cat:"video", name:"爱奇艺",      url:"https://www.iqiyi.com", desc:"影视剧" },
+    { id:"v5",  cat:"video", name:"优酷",        url:"https://www.youku.com", desc:"影视剧" },
+    { id:"v6",  cat:"video", name:"芒果TV",      url:"https://www.mgtv.com", desc:"综艺影视" },
+    { id:"v7",  cat:"video", name:"西瓜视频",    url:"https://www.ixigua.com", desc:"中视频" },
+    { id:"v8",  cat:"video", name:"抖音",        url:"https://www.douyin.com", desc:"短视频" },
+    { id:"v9",  cat:"video", name:"快手",        url:"https://www.kuaishou.com", desc:"短视频" },
+    { id:"v10", cat:"video", name:"小红书",      url:"https://www.xiaohongshu.com", desc:"图文 / 视频" },
+    { id:"v11", cat:"video", name:"Vimeo",      url:"https://vimeo.com", desc:"高清创作视频" },
+    { id:"v12", cat:"video", name:"Netflix",    url:"https://www.netflix.com", desc:"海外流媒体" },
+
+    // 直播平台
+    { id:"l1",  cat:"live", name:"斗鱼",         url:"https://www.douyu.com", desc:"游戏 / 娱乐直播" },
+    { id:"l2",  cat:"live", name:"虎牙",         url:"https://www.huya.com", desc:"游戏 / 赛事直播" },
+    { id:"l3",  cat:"live", name:"B站直播",      url:"https://live.bilibili.com", desc:"弹幕直播" },
+    { id:"l4",  cat:"live", name:"抖音直播",     url:"https://live.douyin.com", desc:"综合直播" },
+    { id:"l5",  cat:"live", name:"快手直播",     url:"https://live.kuaishou.com", desc:"综合直播" },
+    { id:"l6",  cat:"live", name:"淘宝直播",     url:"https://live.taobao.com", desc:"带货直播" },
+    { id:"l7",  cat:"live", name:"央视频",       url:"https://www.yangshipin.cn", desc:"赛事 / 晚会" },
+    { id:"l8",  cat:"live", name:"Twitch",      url:"https://www.twitch.tv", desc:"海外游戏直播" },
+    { id:"l9",  cat:"live", name:"YouTube Live",url:"https://www.youtube.com/live", desc:"海外直播" },
+
+    // 电脑 · 硬件 · 软件
+    { id:"p1",  cat:"pc", name:"中关村在线",     url:"https://www.zol.com.cn", desc:"硬件行情 / 报价" },
+    { id:"p2",  cat:"pc", name:"太平洋电脑网",   url:"https://www.pconline.com.cn", desc:"数码评测" },
+    { id:"p3",  cat:"pc", name:"什么值得买",     url:"https://www.smzdm.com", desc:"好价 / 装机参考" },
+    { id:"p4",  cat:"pc", name:"Chiphell",      url:"https://www.chiphell.com", desc:"高端硬件社区" },
+    { id:"p5",  cat:"pc", name:"超能网",         url:"https://www.expreview.com", desc:"电源 / 硬件评测" },
+    { id:"p6",  cat:"pc", name:"显卡吧",         url:"https://tieba.baidu.com/f?kw=%E6%98%BE%E5%8D%A1%E5%90%A7", desc:"装机讨论" },
+    { id:"p7",  cat:"pc", name:"图拉丁吧",       url:"https://tieba.baidu.com/f?kw=%E5%9B%BE%E6%8B%89%E4%B8%81", desc:"折腾 / 捡垃圾" },
+    { id:"p8",  cat:"pc", name:"Tom's Hardware",url:"https://www.tomshardware.com", desc:"海外硬件评测" },
+    { id:"p9",  cat:"pc", name:"Phoronix",      url:"https://www.phoronix.com", desc:"Linux / 性能基准" },
+    { id:"p10", cat:"pc", name:"NVIDIA",        url:"https://www.nvidia.cn", desc:"显卡驱动" },
+    { id:"p11", cat:"pc", name:"AMD",           url:"https://www.amd.com/zh-hans", desc:"CPU / 显卡驱动" },
+    { id:"p12", cat:"pc", name:"Intel",         url:"https://www.intel.cn", desc:"CPU / 驱动" },
+    { id:"p13", cat:"pc", name:"微软官网",       url:"https://www.microsoft.com/zh-cn", desc:"Windows / Office" },
+    { id:"p14", cat:"pc", name:"GitHub",        url:"https://github.com", desc:"代码 / 开源项目" },
+    { id:"p15", cat:"pc", name:"Stack Overflow",url:"https://stackoverflow.com", desc:"技术问答" },
+    { id:"p16", cat:"pc", name:"V2EX",          url:"https://www.v2ex.com", desc:"技术社区" },
+    { id:"p17", cat:"pc", name:"掘金",           url:"https://juejin.cn", desc:"开发技术文章" },
+    { id:"p18", cat:"pc", name:"CSDN",          url:"https://www.csdn.net", desc:"技术博客" },
+    { id:"p19", cat:"pc", name:"小众软件",       url:"https://www.appinn.com", desc:"软件推荐" },
+    { id:"p20", cat:"pc", name:"腾讯软件中心",   url:"https://pc.qq.com", desc:"软件下载" },
+    { id:"p21", cat:"pc", name:"SourceForge",   url:"https://sourceforge.net", desc:"开源软件下载" },
+    { id:"p22", cat:"pc", name:"WinGet 文档",    url:"https://learn.microsoft.com/zh-cn/windows/package-manager/winget/", desc:"命令行包管理" },
+
+    // 常用网站
+    { id:"u1",  cat:"daily", name:"必应",        url:"https://www.bing.com", desc:"主力搜索" },
+    { id:"u2",  cat:"daily", name:"百度",        url:"https://www.baidu.com", desc:"备用搜索" },
+    { id:"u3",  cat:"daily", name:"谷歌",        url:"https://www.google.com", desc:"海外搜索" },
+    { id:"u4",  cat:"daily", name:"淘宝",        url:"https://www.taobao.com", desc:"购物" },
+    { id:"u5",  cat:"daily", name:"京东",        url:"https://www.jd.com", desc:"购物 / 数码" },
+    { id:"u6",  cat:"daily", name:"拼多多",      url:"https://www.pinduoduo.com", desc:"购物" },
+    { id:"u7",  cat:"daily", name:"微信网页版",  url:"https://wx.qq.com", desc:"即时通讯" },
+    { id:"u8",  cat:"daily", name:"QQ邮箱",      url:"https://mail.qq.com", desc:"邮箱" },
+    { id:"u9",  cat:"daily", name:"163邮箱",     url:"https://mail.163.com", desc:"邮箱" },
+    { id:"u10", cat:"daily", name:"网易云音乐",  url:"https://music.163.com", desc:"音乐" },
+    { id:"u11", cat:"daily", name:"QQ音乐",      url:"https://y.qq.com", desc:"音乐" },
+    { id:"u12", cat:"daily", name:"百度网盘",    url:"https://pan.baidu.com", desc:"云存储" },
+    { id:"u13", cat:"daily", name:"阿里云盘",    url:"https://www.alipan.com", desc:"云存储" },
+    { id:"u14", cat:"daily", name:"腾讯文档",    url:"https://docs.qq.com", desc:"在线协作" },
+    { id:"u15", cat:"daily", name:"知乎",        url:"https://www.zhihu.com", desc:"问答社区" },
+    { id:"u16", cat:"daily", name:"微博",        url:"https://weibo.com", desc:"社交资讯" },
+    { id:"u17", cat:"daily", name:"豆瓣",        url:"https://www.douban.com", desc:"影评 / 书评" },
+    { id:"u18", cat:"daily", name:"高德地图",    url:"https://www.amap.com", desc:"地图导航" },
+    { id:"u19", cat:"daily", name:"12306",       url:"https://www.12306.cn", desc:"铁路购票" },
+    { id:"u20", cat:"daily", name:"天眼查",      url:"https://www.tianyancha.com", desc:"企业查询" }
+  ];
+
+  const KEY = "myhome_data_v1";
+  const state = loadState();
+  let activeCat = "all";
+  let currentEngine = state.engine || "bing";
+
+  function defaultState(){
+    return { custom:[], deleted:[], overrides:{}, theme:"dark", engine:"bing" };
+  }
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed, {
+        custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+        deleted: Array.isArray(parsed.deleted) ? parsed.deleted : [],
+        overrides: (parsed.overrides && typeof parsed.overrides === "object") ? parsed.overrides : {}
+      });
+    }catch(e){ return defaultState(); }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ toast("保存失败：浏览器本地存储不可用"); }
+  }
+  function getCat(id){ return CATS.find(c=>c.id===id) || CATS[5]; }
+  function allSites(){
+    const base = DEFAULTS
+      .filter(d => !state.deleted.includes(d.id))
+      .map(d => Object.assign({}, d, state.overrides[d.id] || {}));
+    return base.concat(state.custom.map(s => Object.assign({ cat:"custom" }, s)));
+  }
+  function esc(s){
+    return String(s==null ? "" : s).replace(/[&<>"']/g, ch => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[ch]));
+  }
+  function toast(msg){
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>el.classList.remove("show"), 2400);
+  }
+
+  // 主题
+  function applyTheme(){
+    document.documentElement.dataset.theme = state.theme;
+    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀ 浅色" : "🌙 深色";
+  }
+  document.getElementById("themeBtn").addEventListener("click", ()=>{
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme(); save();
+  });
+
+  // 时钟
+  function tick(){
+    const d = new Date();
+    const w = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+    const p = n => String(n).padStart(2,"0");
+    document.getElementById("clock").textContent =
+      d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+w+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+
+  // 搜索
+  function applyEngine(){
+    document.querySelectorAll(".chip[data-engine]").forEach(btn=>{
+      btn.classList.toggle("active", btn.dataset.engine === currentEngine);
+    });
+    const more = document.getElementById("moreEngine");
+    if(ENGINES[currentEngine] && !["bing","baidu"].includes(currentEngine)) more.value = currentEngine;
+    else more.value = "";
+    document.getElementById("engineTag").textContent = ENGINES[currentEngine].name;
+    document.getElementById("q").placeholder = "输入关键词，按 Enter 使用 " + ENGINES[currentEngine].name + " 搜索…";
+  }
+  document.querySelectorAll(".chip[data-engine]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ currentEngine = btn.dataset.engine; state.engine = currentEngine; save(); applyEngine(); });
+  });
+  document.getElementById("moreEngine").addEventListener("change", e=>{
+    if(!e.target.value) return;
+    currentEngine = e.target.value; state.engine = currentEngine; save(); applyEngine();
+  });
+  document.getElementById("searchForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const q = document.getElementById("q").value.trim();
+    if(!q) return;
+    window.open(ENGINES[currentEngine].url + encodeURIComponent(q), "_blank", "noopener");
+  });
+  document.addEventListener("keydown", e=>{
+    const tag = (e.target.tagName || "").toLowerCase();
+    const typing = tag === "input" || tag === "textarea" || tag === "select";
+    if(((e.key === "/" && !typing) || (e.ctrlKey && e.key.toLowerCase() === "k")) && !document.querySelector(".overlay.open")){
+      e.preventDefault(); document.getElementById("q").focus(); document.getElementById("q").select();
+    }
+    if(e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(o=>o.classList.remove("open"));
+  });
+
+  // 分类导航
+  function renderNav(){
+    const sites = allSites();
+    const counts = {};
+    sites.forEach(s => counts[s.cat] = (counts[s.cat]||0)+1);
+    let html = `<button class="cat-pill ${activeCat==="all"?"active":""}" data-cat="all">全部 <span class="count">${sites.length}</span></button>`;
+    CATS.forEach(c=>{
+      html += `<button class="cat-pill ${activeCat===c.id?"active":""}" data-cat="${c.id}">${c.icon} ${esc(c.name)} <span class="count">${counts[c.id]||0}</span></button>`;
+    });
+    document.getElementById("catNav").innerHTML = html;
+    document.querySelectorAll(".cat-pill").forEach(b=>{
+      b.addEventListener("click", ()=>{ activeCat = b.dataset.cat; renderNav(); renderSections(); });
+    });
+  }
+
+  function cardHtml(s, catColor){
+    const c = getCat(s.cat);
+    const color = s.cat === "custom" ? c.color : catColor;
+    const icon = s.icon ? esc(s.icon) : esc(s.name.trim().slice(0,1));
+    const desc = s.desc || safeHost(s.url);
+    return `<div class="card" style="--cat-color:${color}">
+      <a class="card-main" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.name)} · ${esc(s.url)}">
+        <span class="card-icon">${icon}</span>
+        <span class="card-text">
+          <span class="card-name">${esc(s.name)}</span>
+          <span class="card-desc">${esc(desc)}</span>
+        </span>
+      </a>
+      <span class="card-actions">
+        <button class="icon-btn" data-edit="${esc(s.id)}" title="编辑">✎</button>
+        <button class="icon-btn del" data-del="${esc(s.id)}" title="删除">✕</button>
+      </span>
+    </div>`;
+  }
+  function safeHost(url){
+    try{ return new URL(url).hostname.replace(/^www\./, ""); }catch(e){ return url; }
+  }
+
+  function renderSections(){
+    const sites = allSites();
+    const list = activeCat === "all" ? CATS : CATS.filter(c=>c.id===activeCat);
+    let html = "";
+    list.forEach(c=>{
+      const group = sites.filter(s => s.cat === c.id);
+      html += `<section class="section" style="--cat-color:${c.color}">
+        <div class="section-head">
+          <div class="section-title"><span class="section-bar"></span>${c.icon} ${esc(c.name)}</div>
+          <div class="section-count">${group.length} 个网址</div>
+        </div>`;
+      html += group.length
+        ? `<div class="grid">${group.map(s=>cardHtml(s,c.color)).join("")}</div>`
+        : `<div class="empty">这里还没有网址，点击右上角「添加网址」或下方按钮添加 ➕</div>`;
+      html += `</section>`;
+    });
+    document.getElementById("sections").innerHTML = html;
+
+    document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click", ()=>openEdit(b.dataset.edit)));
+    document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>deleteSite(b.dataset.del)));
+  }
+
+  // 网址校验
+  function normalizeUrl(raw){
+    let u = String(raw||"").trim();
+    if(!u) return null;
+    if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+    try{
+      const parsed = new URL(u);
+      if(!["http:","https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) return null;
+      return parsed.href;
+    }catch(e){ return null; }
+  }
+
+  // 添加 / 编辑弹窗
+  const catSelect = document.getElementById("f_cat");
+  CATS.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.icon + " " + c.name; catSelect.appendChild(o); });
+
+  function openOverlay(id){ document.getElementById(id).classList.add("open"); }
+  document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click", ()=>document.getElementById(b.dataset.close).classList.remove("open")));
+  document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click", e=>{ if(e.target === o) o.classList.remove("open"); }));
+
+  function openEdit(id){
+    const site = allSites().find(s => s.id === id);
+    document.getElementById("editTitle").textContent = site ? "编辑网址" : "添加网址";
+    document.getElementById("f_id").value = site ? site.id : "";
+    document.getElementById("f_name").value = site ? site.name : "";
+    document.getElementById("f_url").value = site ? site.url : "";
+    document.getElementById("f_cat").value = site ? site.cat : (activeCat === "all" ? "custom" : activeCat);
+    document.getElementById("f_icon").value = site && site.icon ? site.icon : "";
+    document.getElementById("f_desc").value = site && site.desc ? site.desc : "";
+    document.getElementById("f_error").style.display = "none";
+    openOverlay("editOverlay");
+    setTimeout(()=>document.getElementById("f_name").focus(), 50);
+  }
+  document.getElementById("addBtn").addEventListener("click", ()=>openEdit(""));
+  document.getElementById("m_addBtn").addEventListener("click", ()=>{ document.getElementById("manageOverlay").classList.remove("open"); openEdit(""); });
+
+  document.getElementById("siteForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id = document.getElementById("f_id").value;
+    const name = document.getElementById("f_name").value.trim();
+    const url = normalizeUrl(document.getElementById("f_url").value);
+    const cat = document.getElementById("f_cat").value;
+    const icon = document.getElementById("f_icon").value.trim();
+    const desc = document.getElementById("f_desc").value.trim();
+    if(!url){ document.getElementById("f_error").style.display = "block"; return; }
+    const data = { name, url, cat, icon, desc };
+
+    if(id && id.startsWith("d")){
+      state.overrides[id] = Object.assign({}, state.overrides[id], data);
+    }else if(id){
+      const idx = state.custom.findIndex(s => s.id === id);
+      if(idx > -1) state.custom[idx] = Object.assign({}, state.custom[idx], data);
+    }else{
+      state.custom.push(Object.assign({ id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6) }, data));
+    }
+    save();
+    document.getElementById("editOverlay").classList.remove("open");
+    renderNav(); renderSections();
+    if(document.getElementById("manageOverlay").classList.contains("open")) renderManage();
+    toast(id ? "已保存修改" : "已添加网址");
+  });
+
+  function deleteSite(id){
+    const site = allSites().find(s => s.id === id);
+    if(!site) return;
+    if(!confirm("确定删除「" + site.name + "」吗？\n（可随时在「管理网址」中恢复默认网址）")) return;
+    if(id.startsWith("d")){
+      if(!state.deleted.includes(id)) state.deleted.push(id);
+      delete state.overrides[id];
+    }else{
+      state.custom = state.custom.filter(s => s.id !== id);
+    }
+    save(); renderNav(); renderSections();
+    if(document.getElementById("manageOverlay").classList.contains("open")) renderManage();
+    toast("已删除「" + site.name + "」");
+  }
+
+  // 管理面板
+  function renderManage(){
+    const q = document.getElementById("m_filter").value.trim().toLowerCase();
+    const list = allSites().filter(s =>
+      !q || (s.name + " " + s.url + " " + (s.desc||"")).toLowerCase().includes(q));
+    const el = document.getElementById("manageList");
+    el.innerHTML = list.length
+      ? list.map(s => `<div class="manage-row">
+          <span class="m-name">${esc(s.name)}</span>
+          <span class="m-url">${esc(s.url)}</span>
+          <span class="m-cat">${esc(getCat(s.cat).name)}</span>
+          <span class="m-ops">
+            <button class="icon-btn" data-edit="${esc(s.id)}" title="编辑">✎</button>
+            <button class="icon-btn del" data-del="${esc(s.id)}" title="删除">✕</button>
+          </span>
+        </div>`).join("")
+      : `<div class="empty">没有匹配的网址</div>`;
+    el.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click", ()=>{ document.getElementById("manageOverlay").classList.remove("open"); openEdit(b.dataset.edit); }));
+    el.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>deleteSite(b.dataset.del)));
+  }
+  document.getElementById("manageBtn").addEventListener("click", ()=>{ renderManage(); openOverlay("manageOverlay"); });
+  document.getElementById("m_filter").addEventListener("input", renderManage);
+
+  document.getElementById("m_restoreBtn").addEventListener("click", ()=>{
+    if(!confirm("恢复所有被删除或修改的默认网址？你自行添加的网址会保留。")) return;
+    state.deleted = []; state.overrides = {}; save();
+    renderNav(); renderSections(); renderManage(); toast("已恢复默认网址");
+  });
+  document.getElementById("m_clearBtn").addEventListener("click", ()=>{
+    if(!state.custom.length){ toast("当前没有自定义网址"); return; }
+    if(!confirm("确定清空全部 " + state.custom.length + " 个自行添加的网址吗？此操作不可撤销。")) return;
+    state.custom = []; save();
+    renderNav(); renderSections(); renderManage(); toast("已清空自定义网址");
+  });
+  document.getElementById("m_exportBtn").addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "my-home-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    toast("备份已导出");
+  });
+  document.getElementById("m_importBtn").addEventListener("click", ()=>document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const d = JSON.parse(reader.result);
+        if(!d || typeof d !== "object") throw new Error("bad");
+        state.custom = Array.isArray(d.custom) ? d.custom : [];
+        state.deleted = Array.isArray(d.deleted) ? d.deleted : [];
+        state.overrides = (d.overrides && typeof d.overrides === "object") ? d.overrides : {};
+        if(d.theme) state.theme = d.theme;
+        if(d.engine && ENGINES[d.engine]) { currentEngine = d.engine; state.engine = d.engine; }
+        save(); applyTheme(); applyEngine(); renderNav(); renderSections(); renderManage();
+        toast("备份导入成功");
+      }catch(err){ toast("导入失败：文件格式不正确"); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  applyTheme();
+  applyEngine();
+  renderNav();
+  renderSections();
+})();
+</script>
+</body>
+</html>
