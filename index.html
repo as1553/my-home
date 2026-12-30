@@ -181,6 +181,8 @@ kbd{
 .cat-pill .count{font-size:11px;opacity:.75;font-weight:500}
 
 /* 分组与卡片 */
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.column{min-width:0}
 .section{margin-bottom:24px}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;cursor:grab;user-select:none}
 .section-head:active{cursor:grabbing}
@@ -301,6 +303,9 @@ footer{
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+@media(max-width:960px){
+  .columns{grid-template-columns:1fr;gap:0}
+}
 @media(max-width:640px){
   .app{padding:18px 14px 40px}
   .topbar{margin-bottom:22px}
@@ -465,6 +470,7 @@ footer{
   "use strict";
 
   const CATS = [
+    { id:"common",   name:"常用",     sub:"常用网站 · 一键直达",     icon:"⭐", color:"#f43f5e", only:"cn" },
     { id:"portal",   name:"门户",     sub:"门户 · 新闻 · 快讯",     icon:"📰", color:"#f59e0b" },
     { id:"shop",     name:"购物",     sub:"电商 · 二手 · 比价",     icon:"🛒", color:"#f97316", only:"cn" },
     { id:"life",     name:"生活",     sub:"出行 · 工具 · 服务",     icon:"🧭", color:"#8b5cf6" },
@@ -490,25 +496,53 @@ footer{
 
   // 默认网址清单（精简版：保留截图所选 + 高浏览量主流站，国内 / 国外分区）
   const DEFAULTS = [
+    // ===== 国内 · 常用（截图所选网站，按截图顺序） =====
+    { id:"u21", cat:"common", region:"cn", name:"文心一言",       url:"https://yiyan.baidu.com", desc:"百度 AI 助手" },
+    { id:"d17", cat:"common", region:"cn", name:"观察者网",       url:"https://www.guancha.cn", desc:"时政评论" },
+    { id:"u16", cat:"common", region:"cn", name:"微博",           url:"https://weibo.com", desc:"社交资讯" },
+    { id:"d18", cat:"common", region:"cn", name:"搜狐网",         url:"https://www.sohu.com", desc:"综合资讯" },
+    { id:"d19", cat:"common", region:"cn", name:"腾讯网",         url:"https://www.qq.com", desc:"门户首页" },
+    { id:"d20", cat:"common", region:"cn", name:"网易",           url:"https://www.163.com", desc:"门户首页" },
+    { id:"d21", cat:"common", region:"cn", name:"凤凰网",         url:"https://www.ifeng.com", desc:"综合资讯" },
+    { id:"u4",  cat:"common", region:"cn", name:"淘宝",           url:"https://www.taobao.com", desc:"综合购物" },
+    { id:"u5",  cat:"common", region:"cn", name:"京东",           url:"https://www.jd.com", desc:"购物 / 数码" },
+    { id:"u22", cat:"common", region:"cn", name:"百度贴吧",       url:"https://tieba.baidu.com", desc:"社区论坛" },
+    { id:"l10", cat:"common", region:"cn", name:"直播吧",         url:"https://www.zhibo8.cc", desc:"体育赛事直播" },
+    { id:"d6",  cat:"common", region:"cn", name:"新华网",         url:"https://www.news.cn", desc:"权威媒体" },
+    { id:"l1",  cat:"common", region:"cn", name:"斗鱼",           url:"https://www.douyu.com", desc:"游戏 / 娱乐直播" },
+    { id:"l2",  cat:"common", region:"cn", name:"虎牙",           url:"https://www.huya.com", desc:"游戏 / 赛事直播" },
+    { id:"v5",  cat:"common", region:"cn", name:"优酷",           url:"https://www.youku.com", desc:"影视剧" },
+    { id:"l8",  cat:"common", region:"cn", name:"Twitch",         url:"https://www.twitch.tv", desc:"游戏直播" },
+    { id:"d4",  cat:"common", region:"cn", name:"澎湃新闻",       url:"https://www.thepaper.cn", desc:"深度报道" },
+    { id:"u23", cat:"common", region:"cn", name:"汽车之家",       url:"https://www.autohome.com.cn", desc:"汽车资讯" },
+    { id:"l11", cat:"common", region:"cn", name:"中国网络电视台", url:"https://www.cntv.cn", desc:"央视网络电视" },
+    { id:"u15", cat:"common", region:"cn", name:"知乎",           url:"https://www.zhihu.com", desc:"问答社区" },
+    { id:"d9",  cat:"common", region:"cn", name:"IT之家",         url:"https://www.ithome.com", desc:"数码科技" },
+    { id:"v1",  cat:"common", region:"cn", name:"哔哩哔哩",       url:"https://www.bilibili.com", desc:"弹幕 / 番剧" },
+    { id:"u6",  cat:"common", region:"cn", name:"拼多多",         url:"https://www.pinduoduo.com", desc:"综合购物" },
+    { id:"v8",  cat:"common", region:"cn", name:"抖音",           url:"https://www.douyin.com", desc:"短视频" },
+    { id:"u24", cat:"common", region:"cn", name:"闲鱼",           url:"https://www.goofish.com", desc:"二手交易（咸鱼）" },
+    { id:"u25", cat:"common", region:"cn", name:"豆包",           url:"https://www.doubao.com", desc:"字节 AI 助手" },
+
     // ===== 国内 · 门户（含新闻） =====
-    { id:"d19", cat:"portal", region:"cn", name:"腾讯网",       url:"https://www.qq.com", desc:"门户首页" },
-    { id:"d20", cat:"portal", region:"cn", name:"网易",         url:"https://www.163.com", desc:"门户首页" },
-    { id:"d18", cat:"portal", region:"cn", name:"搜狐网",       url:"https://www.sohu.com", desc:"综合资讯" },
-    { id:"d21", cat:"portal", region:"cn", name:"凤凰网",       url:"https://www.ifeng.com", desc:"综合资讯" },
     { id:"d2",  cat:"portal", region:"cn", name:"新浪新闻",     url:"https://news.sina.com.cn", desc:"综合资讯" },
-    { id:"d6",  cat:"portal", region:"cn", name:"新华网",       url:"https://www.news.cn", desc:"权威媒体" },
     { id:"d5",  cat:"portal", region:"cn", name:"央视新闻",     url:"https://news.cctv.com", desc:"权威媒体" },
-    { id:"d4",  cat:"portal", region:"cn", name:"澎湃新闻",     url:"https://www.thepaper.cn", desc:"深度报道" },
     { id:"cn2", cat:"portal", region:"cn", name:"今日头条",     url:"https://www.toutiao.com", desc:"资讯推荐" },
-    { id:"d17", cat:"portal", region:"cn", name:"观察者网",     url:"https://www.guancha.cn", desc:"时政评论" },
+    { id:"cn10", cat:"portal", region:"cn", name:"人民网",      url:"https://www.people.com.cn", desc:"权威媒体" },
+    { id:"cn11", cat:"portal", region:"cn", name:"中国新闻网",  url:"https://www.chinanews.com.cn", desc:"新闻资讯" },
+    { id:"cn12", cat:"portal", region:"cn", name:"光明网",      url:"https://www.gmw.cn", desc:"综合新闻" },
+    { id:"cn13", cat:"portal", region:"cn", name:"央广网",      url:"https://www.cnr.cn", desc:"权威媒体" },
+    { id:"cn14", cat:"portal", region:"cn", name:"界面新闻",    url:"https://www.jiemian.com", desc:"商业财经" },
 
     // ===== 国内 · 购物 =====
-    { id:"u4",  cat:"shop", region:"cn", name:"淘宝",           url:"https://www.taobao.com", desc:"综合购物" },
-    { id:"u5",  cat:"shop", region:"cn", name:"京东",           url:"https://www.jd.com", desc:"购物 / 数码" },
-    { id:"u6",  cat:"shop", region:"cn", name:"拼多多",         url:"https://www.pinduoduo.com", desc:"综合购物" },
-    { id:"u24", cat:"shop", region:"cn", name:"闲鱼",           url:"https://www.goofish.com", desc:"二手交易（咸鱼）" },
     { id:"cn8", cat:"shop", region:"cn", name:"天猫",           url:"https://www.tmall.com", desc:"品牌旗舰" },
     { id:"p3",  cat:"shop", region:"cn", name:"什么值得买",     url:"https://www.smzdm.com", desc:"好价 / 比价" },
+    { id:"cn15", cat:"shop", region:"cn", name:"苏宁易购",      url:"https://www.suning.com", desc:"综合电商" },
+    { id:"cn16", cat:"shop", region:"cn", name:"唯品会",        url:"https://www.vip.com", desc:"品牌特卖" },
+    { id:"cn17", cat:"shop", region:"cn", name:"网易严选",      url:"https://www.yanxuan.com", desc:"品质电商" },
+    { id:"cn18", cat:"shop", region:"cn", name:"小米商城",      url:"https://www.mi.com", desc:"数码家电" },
+    { id:"cn19", cat:"shop", region:"cn", name:"华为商城",      url:"https://vmall.com", desc:"数码家电" },
+    { id:"cn20", cat:"shop", region:"cn", name:"得物",          url:"https://www.dewu.com", desc:"潮流装备" },
 
     // ===== 国内 · 生活 =====
     { id:"u2",  cat:"life", region:"cn", name:"百度",           url:"https://www.baidu.com", desc:"主力搜索" },
@@ -517,12 +551,10 @@ footer{
     { id:"u12", cat:"life", region:"cn", name:"百度网盘",       url:"https://pan.baidu.com", desc:"云存储" },
     { id:"u18", cat:"life", region:"cn", name:"高德地图",       url:"https://www.amap.com", desc:"地图导航" },
     { id:"u19", cat:"life", region:"cn", name:"12306",          url:"https://www.12306.cn", desc:"铁路购票" },
-    { id:"u23", cat:"life", region:"cn", name:"汽车之家",       url:"https://www.autohome.com.cn", desc:"汽车资讯" },
-    { id:"u21", cat:"life", region:"cn", name:"文心一言",       url:"https://yiyan.baidu.com", desc:"百度 AI 助手" },
-    { id:"u25", cat:"life", region:"cn", name:"豆包",           url:"https://www.doubao.com", desc:"字节 AI 助手" },
+    { id:"cn21", cat:"life", region:"cn", name:"126邮箱",       url:"https://mail.126.com", desc:"邮箱" },
+    { id:"cn22", cat:"life", region:"cn", name:"腾讯文档",      url:"https://docs.qq.com", desc:"在线协作" },
 
     // ===== 国内 · 数码 =====
-    { id:"d9",  cat:"digital", region:"cn", name:"IT之家",      url:"https://www.ithome.com", desc:"数码科技" },
     { id:"p1",  cat:"digital", region:"cn", name:"中关村在线",  url:"https://www.zol.com.cn", desc:"硬件行情 / 报价" },
     { id:"d10", cat:"digital", region:"cn", name:"快科技",      url:"https://www.mydrivers.com", desc:"硬件资讯" },
     { id:"p4",  cat:"digital", region:"cn", name:"Chiphell",   url:"https://www.chiphell.com", desc:"高端硬件社区" },
@@ -530,32 +562,37 @@ footer{
     { id:"p7",  cat:"digital", region:"cn", name:"图拉丁吧",    url:"https://tieba.baidu.com/f?kw=%E5%9B%BE%E6%8B%89%E4%B8%81", desc:"折腾 / 捡垃圾" },
     { id:"p10", cat:"digital", region:"cn", name:"NVIDIA",     url:"https://www.nvidia.cn", desc:"显卡驱动" },
     { id:"p13", cat:"digital", region:"cn", name:"微软官网",    url:"https://www.microsoft.com/zh-cn", desc:"Windows / Office" },
+    { id:"cn23", cat:"digital", region:"cn", name:"太平洋电脑", url:"https://www.pconline.com.cn", desc:"硬件资讯 / 评测" },
 
     // ===== 国内 · 娱乐 =====
-    { id:"l1",  cat:"ent", region:"cn", name:"斗鱼",           url:"https://www.douyu.com", desc:"游戏 / 娱乐直播" },
-    { id:"l2",  cat:"ent", region:"cn", name:"虎牙",           url:"https://www.huya.com", desc:"游戏 / 赛事直播" },
     { id:"l3",  cat:"ent", region:"cn", name:"B站直播",        url:"https://live.bilibili.com", desc:"弹幕直播" },
-    { id:"l10", cat:"ent", region:"cn", name:"直播吧",         url:"https://www.zhibo8.cc", desc:"体育赛事直播" },
-    { id:"l11", cat:"ent", region:"cn", name:"中国网络电视台", url:"https://www.cntv.cn", desc:"央视网络电视" },
     { id:"u10", cat:"ent", region:"cn", name:"网易云音乐",     url:"https://music.163.com", desc:"音乐" },
     { id:"u11", cat:"ent", region:"cn", name:"QQ音乐",         url:"https://y.qq.com", desc:"音乐" },
+    { id:"cn24", cat:"ent", region:"cn", name:"YY直播",        url:"https://www.yy.com", desc:"娱乐直播" },
+    { id:"cn25", cat:"ent", region:"cn", name:"酷狗音乐",      url:"https://www.kugou.com", desc:"音乐" },
+    { id:"cn26", cat:"ent", region:"cn", name:"汽水音乐",      url:"https://music.douyin.com", desc:"音乐" },
+    { id:"cn27", cat:"ent", region:"cn", name:"小红书",        url:"https://www.xiaohongshu.com", desc:"生活方式" },
+    { id:"cn28", cat:"ent", region:"cn", name:"猫眼娱乐",      url:"https://www.maoyan.com", desc:"电影演出" },
 
     // ===== 国内 · 视频 =====
-    { id:"v1",  cat:"video", region:"cn", name:"哔哩哔哩",     url:"https://www.bilibili.com", desc:"弹幕 / 番剧" },
     { id:"v3",  cat:"video", region:"cn", name:"腾讯视频",     url:"https://v.qq.com", desc:"影视剧" },
     { id:"v4",  cat:"video", region:"cn", name:"爱奇艺",       url:"https://www.iqiyi.com", desc:"影视剧" },
-    { id:"v5",  cat:"video", region:"cn", name:"优酷",         url:"https://www.youku.com", desc:"影视剧" },
     { id:"v6",  cat:"video", region:"cn", name:"芒果TV",       url:"https://www.mgtv.com", desc:"综艺影视" },
-    { id:"v8",  cat:"video", region:"cn", name:"抖音",         url:"https://www.douyin.com", desc:"短视频" },
     { id:"v9",  cat:"video", region:"cn", name:"快手",         url:"https://www.kuaishou.com", desc:"短视频" },
+    { id:"cn29", cat:"video", region:"cn", name:"西瓜视频",    url:"https://www.ixigua.com", desc:"中长视频" },
+    { id:"cn30", cat:"video", region:"cn", name:"AcFun",       url:"https://www.acfun.cn", desc:"弹幕视频" },
+    { id:"cn31", cat:"video", region:"cn", name:"咪咕视频",    url:"https://www.miguvideo.com", desc:"体育影视" },
+    { id:"cn32", cat:"video", region:"cn", name:"搜狐视频",    url:"https://tv.sohu.com", desc:"影视剧" },
 
     // ===== 国内 · 发现 =====
-    { id:"u15", cat:"discover", region:"cn", name:"知乎",       url:"https://www.zhihu.com", desc:"问答社区" },
-    { id:"u16", cat:"discover", region:"cn", name:"微博",       url:"https://weibo.com", desc:"社交资讯" },
-    { id:"u22", cat:"discover", region:"cn", name:"百度贴吧",   url:"https://tieba.baidu.com", desc:"社区论坛" },
     { id:"u17", cat:"discover", region:"cn", name:"豆瓣",       url:"https://www.douban.com", desc:"影评 / 书评" },
     { id:"d8",  cat:"discover", region:"cn", name:"36氪",      url:"https://36kr.com", desc:"科技创投" },
     { id:"d11", cat:"discover", region:"cn", name:"少数派",     url:"https://sspai.com", desc:"效率与数码" },
+    { id:"cn33", cat:"discover", region:"cn", name:"V2EX",      url:"https://www.v2ex.com", desc:"创意工作社区" },
+    { id:"cn34", cat:"discover", region:"cn", name:"酷安",      url:"https://www.coolapk.com", desc:"数码玩家社区" },
+    { id:"cn35", cat:"discover", region:"cn", name:"虎扑",      url:"https://www.hupu.com", desc:"体育社区" },
+    { id:"cn36", cat:"discover", region:"cn", name:"NGA论坛",   url:"https://bbs.nga.cn", desc:"游戏社区" },
+    { id:"cn37", cat:"discover", region:"cn", name:"即刻",      url:"https://web.okjike.com", desc:"兴趣社区" },
 
     // ===== 国外 · 门户（含新闻） =====
     { id:"w2",  cat:"portal", region:"world", name:"BBC News",           url:"https://www.bbc.com/news", desc:"国际新闻" },
@@ -564,6 +601,8 @@ footer{
     { id:"w5",  cat:"portal", region:"world", name:"The New York Times",url:"https://www.nytimes.com", desc:"综合大报" },
     { id:"d15", cat:"portal", region:"world", name:"The Verge",         url:"https://www.theverge.com", desc:"科技媒体" },
     { id:"d16", cat:"portal", region:"world", name:"TechCrunch",        url:"https://techcrunch.com", desc:"海外创投" },
+    { id:"w83", cat:"portal", region:"world", name:"The Guardian",      url:"https://www.theguardian.com", desc:"国际新闻" },
+    { id:"w84", cat:"portal", region:"world", name:"Washington Post",   url:"https://www.washingtonpost.com", desc:"综合大报" },
 
     // ===== 国外 · 生活（含谷歌搜索、谷歌邮箱） =====
     { id:"u3",  cat:"life", region:"world", name:"谷歌搜索",     url:"https://www.google.com", desc:"海外搜索" },
@@ -573,6 +612,7 @@ footer{
     { id:"w20", cat:"life", region:"world", name:"Booking.com",  url:"https://www.booking.com", desc:"酒店预订" },
     { id:"w21", cat:"life", region:"world", name:"Airbnb",       url:"https://www.airbnb.com", desc:"民宿短租" },
     { id:"w25", cat:"life", region:"world", name:"DuckDuckGo",   url:"https://duckduckgo.com", desc:"隐私搜索" },
+    { id:"w85", cat:"life", region:"world", name:"iCloud",       url:"https://www.icloud.com", desc:"云存储" },
 
     // ===== 国外 · 数码 =====
     { id:"p14", cat:"digital", region:"world", name:"GitHub",         url:"https://github.com", desc:"代码 / 开源项目" },
@@ -581,20 +621,28 @@ footer{
     { id:"w29", cat:"digital", region:"world", name:"Ars Technica",   url:"https://arstechnica.com", desc:"科技深度" },
     { id:"p15", cat:"digital", region:"world", name:"Stack Overflow", url:"https://stackoverflow.com", desc:"技术问答" },
     { id:"w32", cat:"digital", region:"world", name:"Microsoft",      url:"https://www.microsoft.com", desc:"微软官网" },
+    { id:"w86", cat:"digital", region:"world", name:"CNET",           url:"https://www.cnet.com", desc:"科技评测" },
+    { id:"w87", cat:"digital", region:"world", name:"Engadget",       url:"https://www.engadget.com", desc:"数码资讯" },
 
     // ===== 国外 · 娱乐 =====
-    { id:"l8",  cat:"ent", region:"world", name:"Twitch",   url:"https://www.twitch.tv", desc:"游戏直播" },
-    { id:"w36", cat:"ent", region:"world", name:"Reddit",   url:"https://www.reddit.com", desc:"社区讨论" },
-    { id:"w37", cat:"ent", region:"world", name:"X",        url:"https://x.com", desc:"社交媒体" },
-    { id:"w39", cat:"ent", region:"world", name:"Discord",  url:"https://discord.com", desc:"语音社群" },
-    { id:"w40", cat:"ent", region:"world", name:"Spotify",  url:"https://open.spotify.com", desc:"音乐流媒体" },
+    { id:"w36", cat:"ent", region:"world", name:"Reddit",     url:"https://www.reddit.com", desc:"社区讨论" },
+    { id:"w37", cat:"ent", region:"world", name:"X",          url:"https://x.com", desc:"社交媒体" },
+    { id:"w39", cat:"ent", region:"world", name:"Discord",    url:"https://discord.com", desc:"语音社群" },
+    { id:"w40", cat:"ent", region:"world", name:"Spotify",    url:"https://open.spotify.com", desc:"音乐流媒体" },
+    { id:"w88", cat:"ent", region:"world", name:"Instagram",  url:"https://www.instagram.com", desc:"图片社交" },
+    { id:"w89", cat:"ent", region:"world", name:"Facebook",   url:"https://www.facebook.com", desc:"社交网络" },
+    { id:"w90", cat:"ent", region:"world", name:"SoundCloud", url:"https://soundcloud.com", desc:"音乐社区" },
+    { id:"w91", cat:"ent", region:"world", name:"Kick",       url:"https://kick.com", desc:"游戏直播" },
 
     // ===== 国外 · 视频 =====
-    { id:"v2",  cat:"video", region:"world", name:"YouTube",  url:"https://www.youtube.com", desc:"全球视频" },
-    { id:"v12", cat:"video", region:"world", name:"Netflix",  url:"https://www.netflix.com", desc:"流媒体影视" },
-    { id:"w44", cat:"video", region:"world", name:"TikTok",   url:"https://www.tiktok.com", desc:"短视频" },
-    { id:"v11", cat:"video", region:"world", name:"Vimeo",    url:"https://vimeo.com", desc:"高清创作视频" },
-    { id:"w46", cat:"video", region:"world", name:"Disney+",  url:"https://www.disneyplus.com", desc:"迪士尼流媒体" },
+    { id:"v2",  cat:"video", region:"world", name:"YouTube",         url:"https://www.youtube.com", desc:"全球视频" },
+    { id:"v12", cat:"video", region:"world", name:"Netflix",         url:"https://www.netflix.com", desc:"流媒体影视" },
+    { id:"w44", cat:"video", region:"world", name:"TikTok",          url:"https://www.tiktok.com", desc:"短视频" },
+    { id:"v11", cat:"video", region:"world", name:"Vimeo",           url:"https://vimeo.com", desc:"高清创作视频" },
+    { id:"w46", cat:"video", region:"world", name:"Disney+",         url:"https://www.disneyplus.com", desc:"迪士尼流媒体" },
+    { id:"w92", cat:"video", region:"world", name:"Prime Video",     url:"https://www.primevideo.com", desc:"亚马逊影视" },
+    { id:"w93", cat:"video", region:"world", name:"HBO Max",         url:"https://www.max.com", desc:"影视流媒体" },
+    { id:"w94", cat:"video", region:"world", name:"Crunchyroll",     url:"https://www.crunchyroll.com", desc:"动漫视频" },
 
     // ===== 国外 · 发现 =====
     { id:"d14", cat:"discover", region:"world", name:"Hacker News",  url:"https://news.ycombinator.com", desc:"技术热点" },
@@ -602,6 +650,9 @@ footer{
     { id:"w51", cat:"discover", region:"world", name:"Medium",       url:"https://medium.com", desc:"写作与阅读" },
     { id:"w53", cat:"discover", region:"world", name:"Wired",        url:"https://www.wired.com", desc:"科技文化" },
     { id:"w55", cat:"discover", region:"world", name:"Quora",        url:"https://www.quora.com", desc:"问答社区" },
+    { id:"w95", cat:"discover", region:"world", name:"Wikipedia",    url:"https://en.wikipedia.org", desc:"百科知识" },
+    { id:"w96", cat:"discover", region:"world", name:"Slashdot",     url:"https://slashdot.org", desc:"技术社区" },
+    { id:"w97", cat:"discover", region:"world", name:"Gizmodo",      url:"https://gizmodo.com", desc:"科技趣闻" },
 
     // ===== 国外专属 · 运动 =====
     { id:"w62", cat:"sports", region:"world", name:"ESPN",       url:"https://www.espn.com", desc:"综合体育" },
@@ -609,13 +660,19 @@ footer{
     { id:"w66", cat:"sports", region:"world", name:"FIFA",       url:"https://www.fifa.com", desc:"国际足联" },
     { id:"w68", cat:"sports", region:"world", name:"Formula 1",  url:"https://www.formula1.com", desc:"F1 赛车" },
     { id:"w69", cat:"sports", region:"world", name:"BBC Sport",  url:"https://www.bbc.com/sport", desc:"体育新闻" },
+    { id:"w98", cat:"sports", region:"world", name:"NFL",        url:"https://www.nfl.com", desc:"橄榄球赛事" },
+    { id:"w99", cat:"sports", region:"world", name:"MLB",        url:"https://www.mlb.com", desc:"棒球赛事" },
+    { id:"w100", cat:"sports", region:"world", name:"UEFA",      url:"https://www.uefa.com", desc:"欧洲足球" },
 
     // ===== 国外专属 · 娱乐八卦 =====
     { id:"w73", cat:"gossip", region:"world", name:"TMZ",           url:"https://www.tmz.com", desc:"名人八卦" },
     { id:"w74", cat:"gossip", region:"world", name:"E! Online",     url:"https://www.eonline.com", desc:"娱乐资讯" },
     { id:"w75", cat:"gossip", region:"world", name:"People",        url:"https://people.com", desc:"人物杂志" },
     { id:"w77", cat:"gossip", region:"world", name:"HollywoodLife", url:"https://hollywoodlife.com", desc:"好莱坞动态" },
-    { id:"w82", cat:"gossip", region:"world", name:"Just Jared",    url:"https://www.justjared.com", desc:"明星资讯" }
+    { id:"w82", cat:"gossip", region:"world", name:"Just Jared",    url:"https://www.justjared.com", desc:"明星资讯" },
+    { id:"w101", cat:"gossip", region:"world", name:"Page Six",     url:"https://pagesix.com", desc:"名人八卦" },
+    { id:"w102", cat:"gossip", region:"world", name:"Extra",        url:"https://www.extratv.com", desc:"娱乐新闻" },
+    { id:"w103", cat:"gossip", region:"world", name:"US Weekly",    url:"https://www.usmagazine.com", desc:"明星动态" }
   ];
 
   const DEFAULT_IDS = new Set(DEFAULTS.map(d => d.id));
@@ -641,11 +698,14 @@ footer{
       const custom = (Array.isArray(parsed.custom) ? parsed.custom : []).map(s=>
         Object.assign({}, s, { cat: OLD_CAT_MAP[s.cat] || s.cat || "custom" })
       );
+      const catOrder = Array.isArray(parsed.catOrder) ? parsed.catOrder.slice() : [];
+      // 新增「常用」大类：老数据自动置顶，保证升级后第一眼可见
+      if(!catOrder.includes("common")) catOrder.unshift("common");
       return Object.assign(defaultState(), parsed, {
         custom,
         deleted: Array.isArray(parsed.deleted) ? parsed.deleted : [],
         order: Array.isArray(parsed.order) ? parsed.order : [],
-        catOrder: Array.isArray(parsed.catOrder) ? parsed.catOrder : [],
+        catOrder,
         overrides,
         region: parsed.region === "world" ? "world" : "cn",
         // 旧版本没有 themeSet 标记，升级后统一回到「跟随浏览器/系统」
@@ -876,18 +936,26 @@ footer{
     const cats = activeCats();
     const list = activeCat === "all" ? cats : cats.filter(c=>c.id===activeCat);
     const orderPos = new Map(orderedIds().map((id,i)=>[id,i]));
-    let html = "";
-    list.forEach(c=>{
+    const buildSection = c => {
       const group = sites.filter(s => s.cat === c.id).sort((a,b)=>orderPos.get(a.id)-orderPos.get(b.id));
-      html += `<section class="section" data-cat="${c.id}" style="--cat-color:${c.color}">
+      let s = `<section class="section" data-cat="${c.id}" style="--cat-color:${c.color}">
         <div class="section-head" draggable="true">
           <div class="section-title"><span class="drag-grip" title="按住分类标题拖动可调整大类顺序">⠿</span><span class="section-bar"></span>${c.icon} ${esc(c.name)}</div>
         </div>`;
-      html += group.length
-        ? `<div class="grid" data-cat="${c.id}">${group.map(s=>cardHtml(s,c.color)).join("")}</div>`
+      s += group.length
+        ? `<div class="grid" data-cat="${c.id}">${group.map(x=>cardHtml(x,c.color)).join("")}</div>`
         : `<div class="empty" data-cat="${c.id}">这里还没有网址，可把其他分类的卡片拖到这里，或点击右上角「添加网址」➕</div>`;
-      html += `</section>`;
-    });
+      return s + `</section>`;
+    };
+    let html = "";
+    if(list.length > 1){
+      // 按分类顺序奇偶交替分到左右两栏，左栏不只放「常用」
+      const left = [], right = [];
+      list.forEach((c, i) => (i % 2 === 0 ? left : right).push(c));
+      html = `<div class="columns"><div class="column">${left.map(buildSection).join("")}</div><div class="column">${right.map(buildSection).join("")}</div></div>`;
+    } else {
+      html = list.map(buildSection).join("");
+    }
     document.getElementById("sections").innerHTML = html;
 
     document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click", ()=>openEdit(b.dataset.edit)));
