@@ -199,6 +199,8 @@ kbd{
   padding:8px 6px;border-radius:var(--radius-sm);
   background:var(--panel);border:1px solid var(--border);
   transition:var(--transition);min-width:0;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
 }
 .card:hover{
   background:var(--panel-hover);border-color:var(--border-strong);
@@ -222,12 +224,13 @@ kbd{
 .card-text{min-width:0;flex:1}
 .card-name{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-actions{
-  position:absolute;top:2px;right:2px;display:flex;gap:1px;
+  position:absolute;top:2px;right:2px;display:flex;gap:1px;z-index:5;
   opacity:0;pointer-events:none;transition:var(--transition);
   background:var(--panel-solid);border:1px solid var(--border);border-radius:7px;padding:1px;
   box-shadow:0 4px 12px rgba(0,0,0,.22);
 }
-.card:hover .card-actions,.card:focus-within .card-actions{opacity:1;pointer-events:auto}
+.card.show-actions{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.card.show-actions .card-actions{opacity:1;pointer-events:auto}
 .card[draggable="true"]{cursor:grab}
 .card[draggable="true"]:active{cursor:grabbing}
 .card.dragging{opacity:.42;transform:scale(.97)}
@@ -315,7 +318,8 @@ footer{
   .search-submit{padding:0 14px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
   .card{padding:8px 6px}
-  .card:hover .card-actions,.card:focus-within .card-actions{opacity:1;pointer-events:auto}
+  .card-actions{top:2px;right:2px;padding:2px;gap:2px;border-radius:9px}
+  .card .icon-btn{width:28px;height:28px;font-size:14px;border-radius:7px}
   .field-row{grid-template-columns:1fr}
   .manage-row .m-cat{display:none}
 }
@@ -958,12 +962,66 @@ footer{
     }
     document.getElementById("sections").innerHTML = html;
 
-    document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click", ()=>openEdit(b.dataset.edit)));
-    document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>deleteSite(b.dataset.del)));
+    document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click", ()=>{ hideCardActions(null); openEdit(b.dataset.edit); }));
+    document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{ hideCardActions(null); deleteSite(b.dataset.del); }));
   }
 
   // 拖拽排序：卡片支持跨分类，分类标题可调整大类顺序，结果保存到 localStorage
   const sectionsEl = document.getElementById("sections");
+
+  // 长按卡片显示编辑/删除按钮（鼠标与触屏统一；悬停、短按不再出现）
+  const LONG_PRESS_MS = 480;
+  let pressTimer = null, pressCard = null, pressStart = null, suppressClickUntil = 0;
+  function hideCardActions(except){
+    sectionsEl.querySelectorAll(".card.show-actions").forEach(c=>{
+      if(c !== except) c.classList.remove("show-actions");
+    });
+  }
+  function cancelPress(){
+    if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+    pressCard = null; pressStart = null;
+  }
+  sectionsEl.addEventListener("pointerdown", e=>{
+    if(e.button !== undefined && e.button !== 0) return;
+    const card = e.target.closest(".card");
+    if(!card) return;
+    if(e.target.closest(".card-actions")) return;
+    hideCardActions(card);
+    cancelPress();
+    pressCard = card;
+    pressStart = { x:e.clientX, y:e.clientY };
+    pressTimer = setTimeout(()=>{
+      pressTimer = null;
+      if(!pressCard) return;
+      pressCard.classList.add("show-actions");
+      suppressClickUntil = Date.now() + 700;
+      if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(err){} }
+    }, LONG_PRESS_MS);
+  });
+  sectionsEl.addEventListener("pointermove", e=>{
+    if(!pressTimer || !pressStart) return;
+    if(Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 8) cancelPress();
+  }, {passive:true});
+  window.addEventListener("pointerup", cancelPress);
+  window.addEventListener("pointercancel", cancelPress);
+  sectionsEl.addEventListener("dragstart", ()=>{ cancelPress(); hideCardActions(null); }, true);
+  sectionsEl.addEventListener("contextmenu", e=>{
+    const card = e.target.closest(".card");
+    if(card && (card.classList.contains("show-actions") || pressTimer)) e.preventDefault();
+  });
+  sectionsEl.addEventListener("click", e=>{
+    if(Date.now() < suppressClickUntil && !e.target.closest(".card-actions")){
+      e.preventDefault(); e.stopPropagation(); suppressClickUntil = 0; return;
+    }
+    if(!e.target.closest(".card.show-actions")) hideCardActions(null);
+  }, true);
+  document.addEventListener("pointerdown", e=>{
+    if(!e.target.closest(".card")) hideCardActions(null);
+  }, true);
+  document.addEventListener("keydown", e=>{
+    if(e.key === "Escape") hideCardActions(null);
+  });
+
   let dragMode = null, dragId = null, dropId = null, dropCat = null, dropAfter = false;
   let dropCatId = null, dropAfterCat = false;
   function clearDropHints(){
